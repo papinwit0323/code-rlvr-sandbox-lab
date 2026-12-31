@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "code-rlvr-sandbox"
+version = "0.1.0"
+description = "Autonomous Python Coding RLVR Lab on A100: Qwen2.5-Coder-7B-Instruct bf16 LoRA comparing GRPO vs GSPO with an AST-guarded subprocess unit-test sandbox and unbiased pass@1/pass@5 evaluation on MBPP."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+    "matplotlib>=3.8",
+    "pandas>=2.0",
+    "pytest>=8.0",
+]
+
+[project.optional-dependencies]
+train = [
+    "unsloth",
+    "trl",
+    "vllm",
+    "torch",
+    "transformers",
+    "peft",
+    "datasets",
+    "huggingface_hub",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
