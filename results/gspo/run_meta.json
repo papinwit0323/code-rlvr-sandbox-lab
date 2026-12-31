@@ -1,8 +1,8 @@
 {
   "run_name": "gspo",
-  "elapsed_sec": 545.04,
-  "peak_vram_gb": 33.09,
-  "est_cu_low": 1.51,
-  "est_cu_high": 1.97,
+  "elapsed_sec": 554.02,
+  "peak_vram_gb": 33.08,
+  "est_cu_low": 1.54,
+  "est_cu_high": 2.0,
   "gpu_name": "NVIDIA A100-SXM4-40GB"
 }

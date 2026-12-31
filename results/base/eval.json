@@ -2,14 +2,15 @@
   "run_name": "base",
   "num_tasks": 257,
   "n_samples": 5,
-  "pass@1": 0.53307,
-  "pass@5": 0.71206,
+  "pass@1": 0.50117,
+  "pass@5": 0.75486,
   "status_counts": {
-    "all_passed": 685,
-    "failed": 194,
-    "no_code": 336,
-    "partial_pass": 67,
+    "all_passed": 644,
+    "failed": 169,
+    "no_code": 400,
+    "partial_pass": 68,
+    "syntax_error": 1,
     "timeout": 3
   },
-  "elapsed_sec": 982.65
+  "elapsed_sec": 1049.98
 }

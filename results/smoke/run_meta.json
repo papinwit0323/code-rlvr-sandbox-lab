@@ -1,8 +1,8 @@
 {
   "run_name": "smoke",
-  "elapsed_sec": 95.15,
-  "peak_vram_gb": 33.09,
-  "est_cu_low": 0.26,
-  "est_cu_high": 0.34,
+  "elapsed_sec": 53.27,
+  "peak_vram_gb": 33.08,
+  "est_cu_low": 0.15,
+  "est_cu_high": 0.19,
   "gpu_name": "NVIDIA A100-SXM4-40GB"
 }
