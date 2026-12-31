@@ -1,0 +1,8 @@
+{
+  "run_name": "grpo",
+  "elapsed_sec": 571.1,
+  "peak_vram_gb": 33.08,
+  "est_cu_low": 1.59,
+  "est_cu_high": 2.06,
+  "gpu_name": "NVIDIA A100-SXM4-40GB"
+}

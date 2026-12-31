@@ -1,0 +1,16 @@
+{
+  "run_name": "gspo",
+  "num_tasks": 257,
+  "n_samples": 5,
+  "pass@1": 0.68949,
+  "pass@5": 0.75875,
+  "status_counts": {
+    "all_passed": 886,
+    "failed": 270,
+    "no_code": 28,
+    "partial_pass": 92,
+    "syntax_error": 1,
+    "timeout": 8
+  },
+  "elapsed_sec": 1054.74
+}

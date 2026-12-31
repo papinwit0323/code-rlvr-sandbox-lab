@@ -1,0 +1,15 @@
+{
+  "run_name": "grpo",
+  "num_tasks": 257,
+  "n_samples": 5,
+  "pass@1": 0.69339,
+  "pass@5": 0.77432,
+  "status_counts": {
+    "all_passed": 891,
+    "failed": 273,
+    "no_code": 20,
+    "partial_pass": 92,
+    "timeout": 9
+  },
+  "elapsed_sec": 1031.32
+}

@@ -1,0 +1,11 @@
+{"step": 1, "loss": -9.761005640029907e-05, "reward_mean": 1.0125000476837158, "unit_test_reward": 0.699999988079071, "completion_length_mean": 426.5, "elapsed_sec": 56.99}
+{"step": 2, "loss": -9.761005640029907e-05, "reward_mean": null, "unit_test_reward": null, "completion_length_mean": null, "elapsed_sec": 58.75}
+{"step": 3, "loss": 0.004381299018859863, "reward_mean": 1.2374999523162842, "unit_test_reward": 1.0, "completion_length_mean": 141.5, "elapsed_sec": 64.18}
+{"step": 4, "loss": 0.004077926278114319, "reward_mean": null, "unit_test_reward": null, "completion_length_mean": null, "elapsed_sec": 65.11}
+{"step": 5, "loss": 9.41157341003418e-05, "reward_mean": 1.2374999523162842, "unit_test_reward": 1.0, "completion_length_mean": 446.75, "elapsed_sec": 74.66}
+{"step": 6, "loss": -8.246302604675293e-05, "reward_mean": null, "unit_test_reward": null, "completion_length_mean": null, "elapsed_sec": 75.6}
+{"step": 7, "loss": 0.00020617246627807617, "reward_mean": 0.375, "unit_test_reward": 0.0, "completion_length_mean": 463.0, "elapsed_sec": 85.38}
+{"step": 8, "loss": 0.00024352967739105225, "reward_mean": null, "unit_test_reward": null, "completion_length_mean": null, "elapsed_sec": 86.34}
+{"step": 9, "loss": -0.00035303831100463867, "reward_mean": 1.875, "unit_test_reward": 1.5, "completion_length_mean": 201.25, "elapsed_sec": 91.27}
+{"step": 10, "loss": -0.0004439353942871094, "reward_mean": null, "unit_test_reward": null, "completion_length_mean": null, "elapsed_sec": 92.21}
+{"step": 10, "loss": null, "reward_mean": null, "unit_test_reward": null, "completion_length_mean": null, "elapsed_sec": 93.89}
