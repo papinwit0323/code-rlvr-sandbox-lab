@@ -15,7 +15,24 @@ from code_rlvr.config import CodeRLVRConfig, config_to_dict, validate_config
 from code_rlvr.rewards import build_reward_funcs
 
 
+_STRICT_GRPO_KEYS: frozenset[str] = frozenset(
+    {
+        "loss_type",
+        "importance_sampling_level",
+        "scale_rewards",
+        "beta",
+        "epsilon",
+        "epsilon_high",
+        "num_generations",
+        "num_iterations",
+        "steps_per_generation",
+        "gradient_accumulation_steps",
+    }
+)
+
+
 def build_grpo_kwargs(cfg: CodeRLVRConfig, supported_params: frozenset[str] | None = None) -> dict[str, Any]:
+    validate_config(cfg)
     kwargs: dict[str, Any] = {
         "output_dir": str(Path(cfg.output_dir) / cfg.run_name),
         "learning_rate": cfg.learning_rate,
@@ -42,20 +59,26 @@ def build_grpo_kwargs(cfg: CodeRLVRConfig, supported_params: frozenset[str] | No
         "seed": cfg.seed,
         "report_to": cfg.report_to,
     }
+    if cfg.fast_inference:
+        kwargs["vllm_mode"] = "colocate"
     if cfg.steps_per_generation is not None:
         kwargs["steps_per_generation"] = cfg.steps_per_generation
     elif cfg.generation_batch_size is not None:
         kwargs["generation_batch_size"] = cfg.generation_batch_size
 
     if supported_params is not None:
+        if "max_prompt_length" not in supported_params:
+            kwargs.pop("max_prompt_length", None)
         if "warmup_ratio" not in supported_params and "warmup_steps" in supported_params:
             kwargs["warmup_steps"] = cfg.warmup_ratio
             kwargs.pop("warmup_ratio", None)
+        if "use_vllm" not in supported_params:
+            kwargs.pop("use_vllm", None)
+            kwargs.pop("vllm_mode", None)
+        elif "vllm_mode" not in supported_params:
+            kwargs.pop("vllm_mode", None)
         for k in list(kwargs):
-            if k not in supported_params and k not in {
-                "loss_type", "importance_sampling_level", "scale_rewards",
-                "beta", "epsilon", "epsilon_high", "num_generations", "num_iterations",
-            }:
+            if k not in supported_params and k not in _STRICT_GRPO_KEYS:
                 kwargs.pop(k)
     return kwargs
 
@@ -91,7 +114,19 @@ def run_training(cfg: CodeRLVRConfig) -> Path:
     if cfg.fast_inference:
         load_kw["gpu_memory_utilization"] = cfg.gpu_memory_utilization
 
-    model, tokenizer = FastLanguageModel.from_pretrained(**load_kw)
+    try:
+        model, tokenizer = FastLanguageModel.from_pretrained(**load_kw)
+    except Exception as exc:
+        if cfg.fast_inference:
+            raise RuntimeError(
+                f"Failed to load model with vLLM fast_inference=True ({type(exc).__name__}: {exc}). "
+                "Re-run with --no-fast-inference to fall back to standard Unsloth/HF generation."
+            ) from exc
+        raise
+
+    if tokenizer.pad_token is None and tokenizer.eos_token is not None:
+        tokenizer.pad_token = tokenizer.eos_token
+
     model = FastLanguageModel.get_peft_model(
         model,
         r=cfg.lora_r,
@@ -106,7 +141,14 @@ def run_training(cfg: CodeRLVRConfig) -> Path:
     rows = [json.loads(l) for l in Path(cfg.train_data_path).read_text(encoding="utf-8").splitlines() if l.strip()]
     hf_ds = Dataset.from_list(rows)
     supported = frozenset(inspect.signature(GRPOConfig.__init__).parameters)
-    grpo_args = GRPOConfig(**build_grpo_kwargs(cfg, supported_params=supported))
+    grpo_kwargs = build_grpo_kwargs(cfg, supported_params=supported)
+    cuda_available = torch.cuda.is_available()
+    if cuda_available:
+        bf16_ok = torch.cuda.is_bf16_supported()
+        grpo_kwargs["bf16"] = bf16_ok
+        grpo_kwargs["fp16"] = not bf16_ok
+        torch.cuda.reset_peak_memory_stats()
+    grpo_args = GRPOConfig(**grpo_kwargs)
 
     t0 = time.monotonic()
 
@@ -114,12 +156,20 @@ def run_training(cfg: CodeRLVRConfig) -> Path:
         def on_log(self, args, state, control, logs=None, **kwargs):
             if not logs:
                 return
+            peak_vram = round(torch.cuda.max_memory_allocated() / (1024**3), 2) if cuda_available else None
             rec = {
                 "step": int(state.global_step),
                 "loss": logs.get("loss"),
                 "reward_mean": logs.get("reward"),
+                "reward_std": logs.get("reward_std"),
                 "unit_test_reward": logs.get("rewards/unit_test_reward_func/mean"),
+                "format_reward": logs.get("rewards/format_reward_func/mean"),
+                "syntax_reward": logs.get("rewards/syntax_reward_func/mean"),
                 "completion_length_mean": logs.get("completions/mean_length"),
+                "kl": logs.get("kl"),
+                "grad_norm": logs.get("grad_norm"),
+                "learning_rate": logs.get("learning_rate"),
+                "peak_vram_gb": peak_vram,
                 "elapsed_sec": round(time.monotonic() - t0, 2),
             }
             with metrics_path.open("a", encoding="utf-8") as f:

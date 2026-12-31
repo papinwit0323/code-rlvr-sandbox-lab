@@ -33,6 +33,17 @@ class ParsedCodeCompletion:
     code: str
 
 
+_BUILTIN_SKIP = frozenset(
+    {
+        "set", "frozenset", "list", "tuple", "dict", "sorted", "reversed",
+        "len", "abs", "round", "int", "float", "str", "bool", "complex",
+        "all", "any", "sum", "min", "max", "range", "zip", "enumerate",
+        "map", "filter", "pow", "divmod", "chr", "ord", "bin", "hex", "oct",
+        "isinstance", "issubclass", "type", "next", "iter",
+    }
+)
+
+
 def infer_function_name(test_list: list[str]) -> str | None:
     """Safely extract the target function name from MBPP's first assertion via AST (no test answers leaked!)."""
     for test in test_list:
@@ -42,7 +53,7 @@ def infer_function_name(test_list: list[str]) -> str | None:
             continue
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-                if node.func.id not in {"set", "list", "tuple", "dict", "sorted", "len", "abs", "round", "int", "float", "str", "bool", "all", "any", "sum", "min", "max"}:
+                if node.func.id not in _BUILTIN_SKIP:
                     return node.func.id
     return None
 

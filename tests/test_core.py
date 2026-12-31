@@ -9,6 +9,7 @@ from code_rlvr.sandbox import check_code_safety, run_unit_tests_sandboxed
 def test_infer_function_name_and_prompt_no_answer_leak():
     tests = ["assert similar_elements((3, 4), (4, 5)) == (4,)", "assert similar_elements((1,), (2,)) == ()"]
     assert infer_function_name(tests) == "similar_elements"
+    assert infer_function_name(["assert frozenset(my_fn(list(range(3)))) == frozenset([0])"]) == "my_fn"
     msgs = build_mbpp_prompt("Find shared elements.", tests)
     assert "similar_elements" in msgs[1]["content"]
     assert "(4,)" not in msgs[1]["content"]  # Must NOT leak test expected answers!

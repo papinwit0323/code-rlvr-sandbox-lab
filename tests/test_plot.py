@@ -19,10 +19,24 @@ def test_rewards_and_grpo_kwargs():
     assert syntax_reward_func([good]) == [0.25]
     assert unit_test_reward_func([good], test_list=[["assert add(1, 2) == 3", "assert add(2, 2) == 4"]]) == [2.0]
 
-    gspo = build_grpo_kwargs(load_config(ROOT / "configs" / "gspo.yaml"))
+    gspo_cfg = load_config(ROOT / "configs" / "gspo.yaml")
+    gspo = build_grpo_kwargs(gspo_cfg)
     assert gspo["importance_sampling_level"] == "sequence"
     assert gspo["epsilon"] == 3e-4 and gspo["epsilon_high"] == 4e-4
+    assert gspo["vllm_mode"] == "colocate"
     assert "generation_batch_size" not in gspo
+
+    # Newer TRL signature compatibility: drops max_prompt_length & converts warmup_ratio -> warmup_steps
+    modern_params = frozenset({
+        "output_dir", "learning_rate", "warmup_steps", "loss_type",
+        "importance_sampling_level", "scale_rewards", "beta", "epsilon",
+        "epsilon_high", "num_generations", "num_iterations",
+        "steps_per_generation", "gradient_accumulation_steps", "use_vllm",
+    })
+    modern = build_grpo_kwargs(gspo_cfg, supported_params=modern_params)
+    assert "max_prompt_length" not in modern
+    assert "warmup_ratio" not in modern and modern["warmup_steps"] == gspo_cfg.warmup_ratio
+    assert "vllm_mode" not in modern and modern["use_vllm"] is True
 
 
 def test_unsloth_first_in_lazy_imports():
@@ -58,6 +72,9 @@ def test_plots_and_notebook_valid(tmp_path):
 
     nb = json.loads((ROOT / "notebooks" / "colab_a100_code_rlvr.ipynb").read_text(encoding="utf-8"))
     assert nb["nbformat"] == 4
+    first_code = next(c for c in nb["cells"] if c["cell_type"] == "code")
+    first_src = "".join(first_code["source"])
+    assert first_src.index("pip install") < first_src.index("import torch")
     for idx, cell in enumerate(nb["cells"]):
         if cell["cell_type"] != "code":
             continue

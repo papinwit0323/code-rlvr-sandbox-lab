@@ -24,7 +24,7 @@ Deep-dive Thai learning guide: [docs/LEARN_CODE_RLVR_SANDBOX.md](docs/LEARN_CODE
 
 ```mermaid
 flowchart LR
-    A["MBPP (sanitized)\n464 train / 257 test"] --> B["AST Func-Name Hint\n(zero answer leakage)"]
+    A["MBPP (sanitized)\ntrain+val (120+43) / 257 test"] --> B["AST Func-Name Hint\n(zero answer leakage)"]
     B --> C["Qwen2.5-Coder-7B (bf16)\nUnsloth + vLLM Rollouts"]
     C --> D["Layer 1: AST Safety Guard\nBlocks os/sys/open/eval/subprocess"]
     D --> E["Layer 2: Isolated Subprocess\npython -I -S, env={}, 2s timeout"]

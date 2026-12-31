@@ -43,12 +43,22 @@ def main() -> None:
             }
         )
 
+    split_counts = {name: len(ds[name]) for name in ds.keys()}
+    meta = {
+        "dataset": "google-research-datasets/mbpp",
+        "config": "sanitized",
+        "source_splits": split_counts,
+        "train_rows": len(train_rows),
+        "eval_rows": len(eval_rows),
+    }
     (out_dir / "train.jsonl").write_text(
         "\n".join(json.dumps(x, ensure_ascii=False) for x in train_rows) + "\n", encoding="utf-8"
     )
     (out_dir / "eval.jsonl").write_text(
         "\n".join(json.dumps(x, ensure_ascii=False) for x in eval_rows) + "\n", encoding="utf-8"
     )
+    (out_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    print(f"Source splits: {split_counts}")
     print(f"Saved {len(train_rows)} train tasks / {len(eval_rows)} held-out test tasks.")
 
 
